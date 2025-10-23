@@ -687,6 +687,27 @@ class EODataAccessGateway(object):
         locations=None,
         **kwargs,
     ):
+        logger.debug(
+            "Searching for all the products with provider %s and a maximum of %s "
+            "items per page.",
+            search_plugin.provider,
+            items_per_page,
+        )
+        logger.info(
+            "Found %s result(s) on provider '%s'",
+            len(all_results),
+            search_plugin.provider,
+        )
+        return all_results
+        for page_results in self.search_iter_page(
+            items_per_page=items_per_page,
+            start=start,
+            end=end,
+            geom=geom,
+            locations=locations,
+            **kwargs,
+        ):
+            all_results.data.extend(page_results.data)
         """Search and return all the products matching the search criteria.
 
         It iterates over the pages of a search query and collects all the returned
@@ -733,38 +754,17 @@ class EODataAccessGateway(object):
         .. versionadded::
             2.2.0
         """
+        all_results = SearchResult([])
         # Prepare the search just to get the search plugin and the maximized value
         # of items_per_page if defined for the provider used.
         search_kwargs = self._prepare_search(
             start=start, end=end, geom=geom, locations=locations, **kwargs
         )
-        search_plugin = search_kwargs["search_plugin"]
         if items_per_page is None:
             items_per_page = search_plugin.config.pagination.get(
                 "max_items_per_page", DEFAULT_MAX_ITEMS_PER_PAGE
             )
-        logger.debug(
-            "Searching for all the products with provider %s and a maximum of %s "
-            "items per page.",
-            search_plugin.provider,
-            items_per_page,
-        )
-        all_results = SearchResult([])
-        for page_results in self.search_iter_page(
-            items_per_page=items_per_page,
-            start=start,
-            end=end,
-            geom=geom,
-            locations=locations,
-            **kwargs,
-        ):
-            all_results.data.extend(page_results.data)
-        logger.info(
-            "Found %s result(s) on provider '%s'",
-            len(all_results),
-            search_plugin.provider,
-        )
-        return all_results
+        search_plugin = search_kwargs["search_plugin"]
 
     def _search_by_id(self, uid, provider=None):
         """Internal method that enables searching a product by its id.
