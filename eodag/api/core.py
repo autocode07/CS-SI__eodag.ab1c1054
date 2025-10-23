@@ -740,9 +740,7 @@ class EODataAccessGateway(object):
         )
         search_plugin = search_kwargs["search_plugin"]
         if items_per_page is None:
-            items_per_page = search_plugin.config.pagination.get(
-                "max_items_per_page", DEFAULT_MAX_ITEMS_PER_PAGE
-            )
+            pass
         logger.debug(
             "Searching for all the products with provider %s and a maximum of %s "
             "items per page.",
